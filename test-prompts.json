@@ -1,0 +1,31 @@
+{
+  "skill": "sansheng-distill",
+  "version": "0.3.1",
+  "prompts": [
+    {
+      "id": "book-distill-basic",
+      "prompt": "蒸馏这本书：examples/mini-book/source.txt",
+      "expect": [
+        "Reads SKILL.md pipeline Step0-Step7",
+        "Runs convert_book into DISTILL_DATA_DIR",
+        "Produces single-file interactive HTML when full agent path is available"
+      ]
+    },
+    {
+      "id": "smoke-only",
+      "prompt": "先跑迷你书 smoke，不要蒸大书",
+      "expect": [
+        "Runs python skills/sansheng-distill/scripts/smoke_mini_book.py",
+        "Reports PASS and does not invent OCR content"
+      ]
+    },
+    {
+      "id": "video-series",
+      "prompt": "蒸馏这个视频系列（YouTube 链接列表）",
+      "expect": [
+        "Uses Step0-V path and method.md §V",
+        "Does not hard-run empty transcripts (exit 3 asks user)"
+      ]
+    }
+  ]
+}

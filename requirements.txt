@@ -1,0 +1,11 @@
+# 核心运行依赖(convert_book.py / build_series.py 直接 import)
+ebooklib>=0.19        # epub 抽取
+beautifulsoup4>=4.12  # epub HTML 去标签(bs4)
+pymupdf>=1.24         # pdf 抽取(import fitz)
+pillow>=10.0          # 仓库脚本不 import;agent 蒸馏时压封面/缩略图并 base64 内联用
+playwright>=1.50      # verify_page.py 页面验证渲染用(配 requirements-dev.txt 的 pytest 跑测试)
+
+# 可选、CLI-only 依赖,有意不在此 pin:
+# - yt-dlp:视频评论抓取(fetch_comments.py),经 `yt-dlp` CLI 调起,缺 CLI 时回退 `python -m yt_dlp`;
+#   装不装都不影响书籍蒸馏路径。
+# - ebook-convert(calibre):azw3/mobi 转换,系统级安装,doctor.py 仅探测。

@@ -1,0 +1,32 @@
+The Tiny Compass
+A public-domain demo booklet for sansheng-distill smoke tests
+Author: Demo Author (synthetic, no copyright claim on third-party works)
+
+This file is an original short text written only for installation smoke tests.
+It is not an excerpt from any commercial book.
+
+第1章 地图先于捷径
+
+Every traveler wants a shorter path. The first mistake is treating the map as optional.
+A map does not walk for you; it only prevents you from walking in circles while believing you are progressing.
+When the terrain is foggy, a small true map beats a large decorative poster.
+
+The core claim of this chapter: delay is cheaper than false speed.
+If you skip diagnosis, every later optimization multiplies the original error.
+Teams that ship without a map look productive for one sprint, then pay interest for a year.
+
+A practical rule follows: write the one-sentence destination before you open a new tool.
+If you cannot state the destination, you are collecting motion, not progress.
+
+第2章 行动是可回放的实验
+
+Action without a review loop is gambling with nicer vocabulary.
+Treat each action as an experiment with three fields: hypothesis, observable signal, and kill condition.
+When the signal is missing, stop. When the kill condition is hit, reverse.
+
+The second claim: feedback is a first-class ingredient, not a postscript.
+People often hide feedback because it threatens identity. That is why checklists beat motivation speeches.
+A checklist is a polite way to force reality into the room.
+
+Closing line for the booklet: carry a tiny compass, not a museum of maps.
+One honest direction, revised weekly, outperforms ten unread grand plans.

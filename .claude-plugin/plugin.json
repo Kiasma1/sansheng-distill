@@ -1,0 +1,22 @@
+{
+  "name": "sansheng-distill",
+  "description": "Turn a book or video series into a sourced, single-file interactive HTML distillation page. Shared across Claude Code, Codex Desktop, and Grok.",
+  "version": "0.3.0",
+  "author": {
+    "name": "叁笙 (sansheng)",
+    "email": "sandypoli@gmail.com"
+  },
+  "homepage": "https://github.com/sandypoli-boop/sansheng-distill",
+  "repository": "https://github.com/sandypoli-boop/sansheng-distill",
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "codex",
+    "grok",
+    "agent-skills",
+    "book-distillation",
+    "video-distillation",
+    "reading",
+    "chinese"
+  ]
+}

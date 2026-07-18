@@ -1,0 +1,40 @@
+{
+  "name": "sansheng-distill",
+  "version": "0.3.0",
+  "description": "Turn a book or video series into a sourced, single-file interactive HTML distillation page.",
+  "author": {
+    "name": "叁笙 (sansheng)",
+    "email": "sandypoli@gmail.com",
+    "url": "https://sanshengai.top"
+  },
+  "homepage": "https://github.com/sandypoli-boop/sansheng-distill",
+  "repository": "https://github.com/sandypoli-boop/sansheng-distill",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "book-distillation",
+    "video-distillation",
+    "reading",
+    "knowledge-map",
+    "chinese"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "叁笙书籍蒸馏",
+    "shortDescription": "把书籍或视频系列蒸成可交互知识地图",
+    "longDescription": "将 EPUB、PDF、TXT、AZW3、MOBI 或视频转写稿加工为带原文锚点、逐章精读、批判视角、跨书互链和质量门禁的单文件交互 HTML。",
+    "developerName": "叁笙 (sansheng)",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write",
+      "Web Search",
+      "Interactive"
+    ],
+    "websiteURL": "https://sanshengai.top",
+    "defaultPrompt": [
+      "使用 $sansheng-distill 蒸馏这本书并生成单文件交互网页。",
+      "使用 $sansheng-distill 把这个视频系列整理成知识地图。"
+    ]
+  }
+}
