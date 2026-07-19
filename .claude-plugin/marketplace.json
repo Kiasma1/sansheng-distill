@@ -1,6 +1,6 @@
 {
   "name": "sansheng-distill-marketplace",
-  "description": "叁笙's multi-agent book and video distillation skill for Claude Code, Codex Desktop, and Grok.",
+  "description": "Community remake of 叁笙's multi-agent book and video distillation skill.",
   "owner": {
     "name": "叁笙 (sansheng)",
     "email": "sandypoli@gmail.com"
@@ -9,7 +9,7 @@
     {
       "name": "sansheng-distill",
       "description": "Turn a book or video series into a sourced, single-file interactive HTML distillation page.",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "source": "./",
       "author": {
         "name": "叁笙 (sansheng)",

@@ -908,6 +908,24 @@ def smoke(path: Path, screenshot: str | None) -> list:
         n_text = pg.locator("#bd-mindmap svg text").count()
         if n_text < MIN_SVG_TEXT:
             v.append(f"[渲染] 脑图 SVG 文字节点 {n_text} < {MIN_SVG_TEXT}(生成器未出图或数据过少)")
+        # 三级类别必须可读:emoji 只作辅助编码，节点内显示短类别词，画布上同时给完整图例。
+        category_readability = pg.evaluate("""() => {
+            const dataEl = document.getElementById('bd-mindmap-data');
+            let rawText = '';
+            try { rawText = JSON.stringify(JSON.parse(dataEl ? dataEl.textContent : '{}')); } catch (_) {}
+            const rendered = Array.from(document.querySelectorAll('#bd-mindmap svg text')).map(el => el.textContent || '').join('');
+            const legend = (document.querySelector('#bd-mindmap .mm-legend') || {}).textContent || '';
+            return [
+                { icon: '🧠', required: rawText.includes('🧠'), node: rendered.includes('🧠 原理｜'), legend: legend.includes('🧠 原理/模型') },
+                { icon: '💡', required: rawText.includes('💡'), node: rendered.includes('💡 概念｜'), legend: legend.includes('💡 核心概念') },
+                { icon: '⚖️', required: rawText.includes('⚖️'), node: rendered.includes('⚖️ 规则｜'), legend: legend.includes('⚖️ 行动规则') }
+            ];
+        }""")
+        for item in category_readability:
+            if item["required"] and not item["node"]:
+                v.append(f"[渲染] 脑图 {item['icon']} 类节点仅靠 emoji 表意，缺少可见类别文字")
+            if item["required"] and not item["legend"]:
+                v.append(f"[渲染] 脑图 {item['icon']} 类节点缺少画布图例说明")
         # SVG 版去掉所有关联:不应有 mind-elixir 关联箭头/label 残留(真能拦「又把 arrows 画回去」)
         n_arrow = pg.locator('#bd-mindmap .topiclinks, #bd-mindmap [data-type="arrow"]').count()
         if n_arrow > 0:
