@@ -1,180 +1,206 @@
-# sansheng-distill · Multi-Agent Book Distillation Engine
+# sansheng-distill Remake
 
-> **Attribution:** This skill was **originally created by 叁笙 (sansheng)**. This GitHub copy is a **rehost / polish workspace**, not a claim of authorship. See [ATTRIBUTION.md](./ATTRIBUTION.md). Original license: MIT © 2026 叁笙 (sansheng).
+Turn EPUB, PDF, TXT, AZW3, MOBI, or a video series into a sourced, chapter-aware, single-file interactive knowledge page.
 
-> Turn a book (or a video series) into a single-file, clickable, ever-deepening **interactive web page**.
+[中文](./README.md) · [English](./README_EN.md) · [Attribution](./ATTRIBUTION.md) · [Changelog](./CHANGELOG.md)
 
-[中文](./README.md) | **English**
+> [!IMPORTANT]
+> This is an unofficial community remake maintained by **Kiasma1**. It is not original work by the current GitHub account. The original project, core method, branding, and foundational implementation were created by **叁笙 (sansheng)**. The original copyright and MIT license are preserved. See [ATTRIBUTION.md](./ATTRIBUTION.md).
 
 <p align="center">
-  <img src="assets/demo.gif" alt="Demo: distilling Yuval Noah Harari's four books with this skill" width="100%">
+  <img src="assets/demo.gif" alt="sansheng-distill interactive output demo" width="100%">
   <br>
-  <sub><em>▲ Distilling Yuval Noah Harari's four books into one "collected works" page: thought evolution, concept drift, recurring themes, cross-book links (12s silent loop)</em></sub>
+  <sub>Collection demo: idea evolution, concept drift, recurring themes, and cross-book links</sub>
 </p>
 
 ## What it is
 
-Feed it a book (`.epub` / `.pdf` / `.txt` / `.azw3` / `.mobi`), or a set of videos, and it runs a multi-step pipeline that produces **one self-contained HTML page you can just double-click open** -- no network, no server, one file is everything.
+`sansheng-distill` is not a plain summarizer. It packages a book into an auditable knowledge asset:
 
-It is not a "summary." A summary shortens a book and you toss it after reading; a distillation turns the book into **a knowledge map**: a one-line formula, a clickable mind-map, chapter-by-chapter deep reads you can expand, a set of read-and-review self-check questions, plus web-enriched author profiles, for/against reviews, cross-book views, and automatic links to the other books you've distilled. **AI book distillation is a map to use, not a substitute for reading the original** -- that line stays pinned at the bottom of every page.
+- Diagnose source quality before extraction or OCR.
+- Build claims, concepts, rules, models, tensions, and critique in Pass 1.
+- Return to the source in Pass 2 for chapter-level examples, numbers, argument chains, and short excerpts.
+- Render one self-contained HTML file that works without a server.
+- Validate structure and behavior with static contracts plus Playwright smoke tests.
+- Optionally enrich the page with author profiles, reviews, similar books, and opposing viewpoints; weak sources degrade to hidden blocks instead of fabricated content.
 
-## See the output before you install
+The boundary remains explicit: **AI distillation is a map, not a replacement for the original book.**
 
-It isn't a GUI app, so there are no "operation screenshots" -- but its **output** is visual. Below is real output (the Harari four-book collection, plus the single-book page for *Sapiens*):
+## Screenshots
+
+These are screenshots of real generated pages, not mockups.
 
 <table>
 <tr>
-<td width="50%"><img src="assets/01-at-a-glance.png" width="100%"><br><sub><b>At a glance + napkin formula</b> -- real cover, one-line formula, core claims, mind-map, key quotes: the whole skeleton in one screen.</sub></td>
-<td width="50%"><img src="assets/02-mindmap.png" width="100%"><br><sub><b>Clickable mind-map</b> -- nodes expand; click one to jump to its chapter.</sub></td>
+<td width="50%"><img src="assets/01-at-a-glance.png" width="100%" alt="At a glance"><br><sub><b>At a glance</b>: napkin formula and causal skeleton.</sub></td>
+<td width="50%"><img src="assets/02-mindmap.png" width="100%" alt="Interactive knowledge map"><br><sub><b>Knowledge map</b>: zoom, pan, and jump to a chapter.</sub></td>
 </tr>
 <tr>
-<td><img src="assets/03-chapter-deep-read.png" width="100%"><br><sub><b>Chapter deep read</b> -- each chapter expands on its own, a faithful retelling.</sub></td>
-<td><img src="assets/04-core-idea.png" width="100%"><br><sub><b>The core hit</b> -- the book's single most counter-intuitive claim, as one visualization.</sub></td>
+<td><img src="assets/03-chapter-deep-read.png" width="100%" alt="Chapter deep read"><br><sub><b>Chapter deep read</b>: collapsed TOC and multi-open accordion.</sub></td>
+<td><img src="assets/04-core-idea.png" width="100%" alt="Core claims"><br><sub><b>Core claims</b>: explanation, evidence, and evidence strength.</sub></td>
 </tr>
 <tr>
-<td><img src="assets/05-action-checklist.png" width="100%"><br><sub><b>Action list</b> -- decision rules, mental models, an action road-map.</sub></td>
-<td><img src="assets/06-critique.png" width="100%"><br><sub><b>Critique & blind spots</b> -- author blind spots, era limits, with sourced reviews.</sub></td>
+<td><img src="assets/05-action-checklist.png" width="100%" alt="Action list"><br><sub><b>Action list</b>: roadmap, decision rules, and mental models.</sub></td>
+<td><img src="assets/06-critique.png" width="100%" alt="Critique"><br><sub><b>Critique</b>: evidence gaps, era limits, and opposing material.</sub></td>
 </tr>
 </table>
 
-## What it actually does -- five linked sections on one page
+## What this remake adds
 
-A distilled book is one page that unfolds layer by layer, from a 3-second glance down to a deep dig:
+The remake preserves the original workflow and visual language while improving maintainability:
 
-| Section | What you see |
-|---|---|
-| **① At a glance** | Real cover + a one-line "napkin formula" + clickable mind-map + core-idea cards + a visualization of the book's most counter-intuitive claim -- grab the whole skeleton in 3 seconds |
-| **② Chapter deep read** | Collapsed-by-default TOC with accordion chapters; 800-1500 chars of faithful retelling per chapter + the quote wall, not label-style bullets |
-| **③ Critique & reviews** | Verdict bar, internal tensions, four-quadrant critique, for/against reviews -- don't believe it yet |
-| **④ Action list** | Action roadmap, mental models, decision rules, plus read-and-review self-check questions (read-only, no scoring) |
-| **⑤ Further reading** | Similar books, reading path, author shelf, cross-book echoes, author profile and viewpoint comparison -- all with clickable sources |
+| Area | Remake addition |
+| --- | --- |
+| Multi-agent support | One shared Skill, scripts, and references for Claude Code, Codex Desktop, and Grok |
+| Installation | Windows/macOS/Linux installers, `doctor.py`, `agent_smoke.py`, and environment examples |
+| Reproducible smoke | A redistributable synthetic mini-book that tests conversion and page contracts without an LLM |
+| Quality gates | Stronger checks for titles, source anchors, copyright limits, subviews, themes, and chapter navigation |
+| Mind-map readability | Emoji no longer carry meaning alone; nodes expose Principle, Concept, and Rule labels plus a visible legend |
+| Honest degradation | Optional enrichment blocks disappear when sources are weak or incomplete |
+| Transparent attribution | README, manifests, LICENSE, and a dedicated attribution file separate the original author from the remake maintainer |
 
-On top of that, three interactive layers: a **clickable mind-map** (hand-drawn SVG, no third-party lib) · **7 one-click color themes** · **cross-book knowledge links** (the more books you distill, the denser the web).
+Current remake version: `0.4.0`.
 
-When you distill a whole set (like Harari's four), it also synthesizes an **author collection page**: a thought-evolution timeline, how concepts drift across books, the themes that run through all of them, and a "where to start reading" route -- that's the page in the demo above.
+## Output structure
 
-## When to use
+Each book becomes one `{slug}.html` with five linked sections:
 
-In Claude Code, Codex Desktop, or Grok, say *"distill this book"*, *"拆这本书"*, *"distill this video series"*, or just drop an ebook file and ask for a distillation page. All three agents load the same skill and run the same pipeline.
+| Section | Content |
+| --- | --- |
+| ① At a glance | Cover, core question, napkin formula, causal sketch, clickable map, core claims, and soul visualization |
+| ② Chapter deep read | Collapsed TOC, 800–1500 CJK-character chapter retellings, excerpts, and quote wall |
+| ③ Critique | Verdict, argument chain, tensions, four critique zones, reviews, and viewpoint comparison |
+| ④ Action list | Action loop, situational rules, mental models, and second-person self-checks |
+| ⑤ Further reading | Similar books, reading path, author shelf, cross-domain names, and cross-book links |
 
-**Not** for: writing an article, editing a video, or just wanting subtitles or a plain summary.
+## Five-minute smoke
+
+```bash
+git clone https://github.com/Kiasma1/sansheng-distill.git
+cd sansheng-distill
+python skills/sansheng-distill/scripts/smoke_mini_book.py
+```
+
+Success prints `PASS mini-book smoke`. The fixture is synthetic and redistributable. It tests conversion, repository layout, and static HTML contracts without invoking an LLM or including commercial book excerpts.
 
 ## Install
 
-Clone the repository, then install runtime dependencies and register all three agents in one command:
+### Windows
 
 ```powershell
-# Windows PowerShell
+git clone https://github.com/Kiasma1/sansheng-distill.git
+cd sansheng-distill
 .\install.ps1 -Agent all
 ```
 
+### macOS / Linux
+
 ```bash
-# macOS / Linux
+git clone https://github.com/Kiasma1/sansheng-distill.git
+cd sansheng-distill
 ./install.sh --agent all
 ```
 
-The installer never starts a model task or silently consumes model quota. It only installs dependencies, registers plugins, and runs environment diagnostics. Add `-DryRun` / `--dry-run` to preview every action.
+The installers only install dependencies, register local plugins, and run diagnostics. Use `-DryRun` or `--dry-run` to preview actions.
 
-### Claude Code
-
-```bash
-claude plugin marketplace add sandypoli-boop/sansheng-distill
-claude plugin install sansheng-distill@sansheng-distill-marketplace
-```
-
-### Codex Desktop
+Manual runtime setup:
 
 ```bash
-codex plugin marketplace add sandypoli-boop/sansheng-distill
-codex plugin add sansheng-distill@sansheng-distill-marketplace
-```
-
-Restart Codex Desktop after installation, then use `$sansheng-distill` in a new task or simply ask it to distill a book.
-
-### Grok
-
-Grok natively reads Claude Code plugins. If the marketplace is already configured for Claude Code, Grok can reuse it; alternatively, clone and load the plugin directly:
-
-```bash
-git clone https://github.com/sandypoli-boop/sansheng-distill.git
-grok --plugin-dir "$PWD/sansheng-distill"
-```
-
-### Skill-only installation
-
-The repository follows the open `skills/<name>/SKILL.md` layout. You can also clone it and symlink `skills/sansheng-distill` into the active agent's user-level skills directory. For Claude Code:
-
-```bash
-git clone https://github.com/sandypoli-boop/sansheng-distill.git
-ln -s "$PWD/sansheng-distill/skills/sansheng-distill" ~/.claude/skills/sansheng-distill
-```
-
-Claude Code, Codex Desktop, and Grok share one skill, one script set, and one reference set. See [`agent-compat.md`](./skills/sansheng-distill/references/agent-compat.md) for capability mapping and fallbacks.
-
-## Quick start
-
-```bash
-pip install ebooklib beautifulsoup4 pymupdf pillow playwright
+pip install -r requirements.txt
 playwright install chromium
-# .azw3 / .mobi input also needs calibre's `ebook-convert`
-cp .env.example .env        # then set DISTILL_DATA_DIR (and the video keys if you use the video path)
 python skills/sansheng-distill/scripts/doctor.py
 python skills/sansheng-distill/scripts/agent_smoke.py
 ```
 
-Then ask any supported agent to distill a book. The Step0-Step7 pipeline is in [`SKILL.md`](./skills/sansheng-distill/SKILL.md); step details live under [`references/`](./skills/sansheng-distill/references/).
+Calibre's `ebook-convert` is also required for `.azw3` and `.mobi`. Video workflows may additionally require `yt-dlp`, an ASR/subtitle tool, and a separate video-understanding capability.
+
+## Use
+
+Give a supported Agent the book path and ask:
+
+```text
+Use $sansheng-distill to distill this book into a self-contained interactive HTML page.
+```
+
+The complete Step 0–7 pipeline lives in [SKILL.md](./skills/sansheng-distill/SKILL.md); implementation contracts live under [references](./skills/sansheng-distill/references/).
 
 ## Configuration
 
-- `DISTILL_DATA_DIR` -- where your book data and outputs live (see [`.env.example`](./.env.example)).
-- Video path (optional): `GOOGLE_API_KEY`, `AI_DOUYIN_API_KEY`, `yt-dlp`.
-- Theme: the page ships 7 color themes; switch anytime from the bottom-right switcher.
+```bash
+cp .env.example .env
+```
 
-## Article
+- `DISTILL_DATA_DIR`: corpus, distillation JSON, and HTML output directory.
+- `GOOGLE_API_KEY`: optional video-understanding route.
+- `AI_DOUYIN_API_KEY`: optional video transcription route.
 
-A companion write-up -- on how this skill came to be, which book-distillation traditions it blends, and what we added of our own -- is coming soon; link to follow.
+Do not commit source books, `book.txt`, private comments, or secrets.
 
-## About the author · 关于作者
+## Repository layout
 
-<p align="center">
-  <a href="https://sanshengai.top"><strong>🌐 sanshengai.top</strong></a> ·
-  <a href="https://namecard.xiaoyuzhoufm.com/nnl8x"><strong>🎧 Xiaoyuzhou (podcast)</strong></a> ·
-  <a href="https://weibo.com/u/7546221967"><strong>Weibo</strong></a> ·
-  <a href="https://www.xiaohongshu.com/user/profile/5c716b6d000000001000f5c4"><strong>Xiaohongshu</strong></a> ·
-  <a href="mailto:sandypoli@gmail.com"><strong>✉️ Email</strong></a>
-</p>
+```text
+sansheng-distill/
+├── .claude-plugin/
+├── .codex-plugin/
+├── examples/mini-book/
+├── skills/sansheng-distill/
+│   ├── SKILL.md
+│   ├── references/
+│   ├── scripts/
+│   └── templates/
+├── install.ps1 / install.sh
+├── ATTRIBUTION.md
+└── LICENSE
+```
 
-I'm **叁笙 (sansheng)** -- I use AI to make content and to build tools. This skill is what I ground out in real workflows while making「[叁笙早安 AI](https://sanshengai.top)」(*Sansheng Good Morning AI*), my personal site, then cleaned up and open-sourced. If it's useful, come look around the [site](https://sanshengai.top), or **scan to follow the WeChat account「叁笙早安AI」** (WeChat accounts have no click-through link, so scanning is quickest):
+## Verification
 
-<p align="center">
-  <img src="assets/qrcode-gongzhonghao.png" alt="WeChat official account 叁笙早安AI" width="200">
-  <br><sub>Scan in WeChat to follow · 叁笙早安AI</sub>
-</p>
+```bash
+python skills/sansheng-distill/scripts/doctor.py
+python skills/sansheng-distill/scripts/agent_smoke.py
+python skills/sansheng-distill/scripts/smoke_mini_book.py
+pytest -q
+```
 
-## Credits & Dependencies
+Verify a real page:
 
-### Credits (what we drew on)
+```bash
+python skills/sansheng-distill/scripts/verify_page.py \
+  "distill-data/<slug>/<slug>.html" \
+  --distill "distill-data/<slug>/distill.json" \
+  --screenshot "distill-data/<slug>/_verify.png"
+```
 
-This distillation approach didn't come from nowhere; we studied and blended lessons from a number of fine community "book-distillation / reading / frontend" projects. Thanks to:
+Only exit code `0` is considered complete.
 
-- **[crayon-ai/book-to-webpage](https://github.com/crayon-ai/book-to-webpage)** (MIT) -- the main reference for page design (layout, palettes, theme switcher); what we drew on most.
-- **Li Jigang (李继刚)**'s book-distillation skill -- the "napkin formula / back-of-the-napkin" idea comes from him (that one idea only, not the whole method).
-- Anthropic's **frontend-design** and Jim Liu's **baoyu-design** -- influences on frontend taste and design direction.
+## Known limits
 
-> The mind-map (hand-drawn SVG), chapter expansion, theme switching and other interactions are our own implementations; this repo **bundles no third-party library code**. The above are idea-level credits.
+- Output quality depends on a complete, legally obtained, readable source; scans and broken text layers need OCR.
+- Network enrichment is optional and should disappear when reliable sources are unavailable.
+- Browser-oriented topic grouping may not map one-to-one to every print edition's chapters.
+- Generated pages must not be used to reconstruct or redistribute copyrighted books.
 
-### Runtime dependencies (install separately; not bundled)
+## Original author, remake, and license
 
-| Dependency | Purpose | When needed |
-|---|---|---|
-| `ebooklib` · `beautifulsoup4` · `pymupdf` · `pillow` · `playwright` (+ `playwright install chromium`) | Book parsing + page verification | Always |
-| `calibre` (`ebook-convert`) | Convert `.azw3` / `.mobi` | Only for those input formats |
-| `yt-dlp` | Fetch subtitles / comments | Video-series path only |
-| A subtitle / ASR tool | Transcribe subtitle-less video | Only for non-YouTube, subtitle-less video series |
-| Sibling skill [`sansheng-gemini-video`](https://github.com/sandypoli-boop/sansheng-gemini-video) | Understand video frames / audio | Only for video series needing visual understanding (not for books) |
+| Role | Details |
+| --- | --- |
+| Original project and author | **sansheng-distill**, created by **叁笙 (sansheng)** |
+| Original author's public channels | [sanshengai.top](https://sanshengai.top) · [Xiaoyuzhou](https://namecard.xiaoyuzhoufm.com/nnl8x) · [Weibo](https://weibo.com/u/7546221967) · [Xiaohongshu](https://www.xiaohongshu.com/user/profile/5c716b6d000000001000f5c4) |
+| Remake maintenance | **Kiasma1**, responsible for compatibility, tests, docs, and interaction-readability changes in this repository |
+| License | [MIT](./LICENSE), `Copyright (c) 2026 叁笙 (sansheng)` |
 
-**License note.** This repo ships under MIT and bundles no third-party code. The runtime dependencies above are installed by you and keep their own licenses.
+The original method, branding, and foundational implementation remain credited to the original author. This repository is not an official successor and does not claim that its maintainer created the original project. If you know the current canonical upstream repository, an Issue or PR with the link is welcome.
+
+See [ATTRIBUTION.md](./ATTRIBUTION.md) for the complete boundary.
+
+## Credits
+
+The original project credits these influences; this remake preserves them:
+
+- [crayon-ai/book-to-webpage](https://github.com/crayon-ai/book-to-webpage) (MIT), a major layout and visual reference.
+- Li Jigang's book-distillation method, especially the back-of-the-napkin formula idea.
+- Anthropic `frontend-design` and Baoyu `baoyu-design`, influences on frontend direction.
 
 ## License
 
-[MIT](LICENSE) © 2026 叁笙 (sansheng)
+[MIT](./LICENSE) © 2026 叁笙 (sansheng). Remake changes are distributed under the same license.

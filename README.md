@@ -1,192 +1,216 @@
-# sansheng-distill · 多 Agent 书籍蒸馏引擎
+# sansheng-distill Remake
 
-> 把一本书(或一组视频),熬成一张能点、能跳、越读越厚的**单文件交互网页**——不是摘要,是可验证的知识地图。
+把 EPUB、PDF、TXT、AZW3、MOBI 或视频系列，整理成带来源锚点、逐章精读、批判视角和行动规则的单文件交互知识页。
 
-> ⚠️ **归属声明 / Attribution**  
-> **本 Skill 原创属于叁笙 (sansheng)，不是当前 GitHub 发布账号的原创作品。**  
-> 本仓库为 MIT 许可下的再托管 / 打磨副本，保留原 `LICENSE` 版权行。详见 [ATTRIBUTION.md](./ATTRIBUTION.md)。  
-> 官网 / 公众号见下方「关于作者」。如需 canonical 来源，请优先联系原作者。
+[中文](./README.md) · [English](./README_EN.md) · [归属说明](./ATTRIBUTION.md) · [更新日志](./CHANGELOG.md)
 
-**中文** | [English](./README_EN.md)
+> [!IMPORTANT]
+> 这是由 **Kiasma1** 维护的非官方社区 remake，不是当前 GitHub 账号的原创项目。原项目、核心方法、品牌和基础实现来自 **叁笙（sansheng）**，原版权与 MIT 许可完整保留。这个仓库的目标是做兼容性改造、质量门禁、安装体验和可维护性增强，而不是重新署名。详情见 [ATTRIBUTION.md](./ATTRIBUTION.md)。
 
 <p align="center">
-  <img src="assets/demo.gif" alt="用蒸馏 skill 处理尤瓦尔·赫拉利四本书的成品演示" width="100%">
+  <img src="assets/demo.gif" alt="sansheng-distill 交互蒸馏页面演示" width="100%">
   <br>
-  <sub><em>▲ 用它把尤瓦尔·赫拉利的四本书蒸成一个作品集页:作者思想演变、概念漂移、母题红线、跨书互链(12 秒静音循环预览)</em></sub>
+  <sub>书籍作品集演示：思想演变、概念漂移、母题红线与跨书互链</sub>
 </p>
 
 ## 这是什么
 
-丢给它一本书(`.epub` / `.pdf` / `.txt` / `.azw3` / `.mobi`),或一组视频,它跑完一条多步管线,吐出**一个可以直接双击打开的单文件 HTML 页** —— 不联网、不依赖服务器,一个文件就是全部。
+普通摘要只负责缩短；`sansheng-distill` 试图把一本书变成可追溯、可浏览、可继续积累的知识资产：
 
-它不是"摘要"。摘要是把书压短、读完就扔;蒸馏是把书**拆成一张知识地图**:凝练成一句公式、一张可点的思维导图、一章章能单独展开的精读、一组读完回看的自检问句,再联网补上作者档案、正反书评、跨书观点,并和你蒸过的其他书自动互链。**AI 拆书是拿来当地图,不是替你读原书** —— 这句话一直挂在页面底部。
+- 先诊断书源质量，再选择原生提取、转换或 OCR 路线。
+- 用 Pass 1 建立核心问题、主张、概念、规则、模型与批判骨架。
+- 用 Pass 2 回到原文逐章补足案例、数字、论证链和短引文。
+- 把结果渲染成无需服务器、可以直接打开的单文件 HTML。
+- 用静态契约与 Playwright 交互冒烟检查页面，而不是只看“生成成功”。
+- 可选联网补充作者档案、正反书评、同类书与观点对照；来源不可靠时整块降级隐藏。
 
-## 先看产出,再决定装不装
+页面底部始终保留同一个边界：**AI 拆书是地图，不是原书的替代品。**
 
-它不是一个有界面的软件,没有"操作截图"可看 —— 但它的**成果**是可视的。下面是真实产出(用赫拉利四本书蒸的作品集,以及单本《人类简史》的蒸馏页):
+## 截图
+
+以下为真实蒸馏页面截图，不是设计稿。
 
 <table>
 <tr>
-<td width="50%"><img src="assets/01-at-a-glance.png" width="100%"><br><sub><b>全书速览 + 餐巾纸公式</b> —— 真封面、一句公式、核心主张、思维导图、关键金句,一屏抓住全书骨架。</sub></td>
-<td width="50%"><img src="assets/02-mindmap.png" width="100%"><br><sub><b>可点跳思维导图</b> —— 节点可展开,点一下跳到对应章节。</sub></td>
+<td width="50%"><img src="assets/01-at-a-glance.png" width="100%" alt="全书速览"><br><sub><b>全书速览</b>：餐巾纸公式与因果骨架。</sub></td>
+<td width="50%"><img src="assets/02-mindmap.png" width="100%" alt="可交互知识图谱"><br><sub><b>知识图谱</b>：缩放、平移并跳转到对应章节。</sub></td>
 </tr>
 <tr>
-<td><img src="assets/03-chapter-deep-read.png" width="100%"><br><sub><b>逐章精读</b> —— 每章单独展开,忠实转述。</sub></td>
-<td><img src="assets/04-core-idea.png" width="100%"><br><sub><b>核心一击</b> —— 全书最反直觉的论点做成可视化。</sub></td>
+<td><img src="assets/03-chapter-deep-read.png" width="100%" alt="逐章精读"><br><sub><b>逐章精读</b>：目录默认收起，多章手风琴展开。</sub></td>
+<td><img src="assets/04-core-idea.png" width="100%" alt="核心观点"><br><sub><b>核心观点</b>：解释、证据与证据强度同时呈现。</sub></td>
 </tr>
 <tr>
-<td><img src="assets/05-action-checklist.png" width="100%"><br><sub><b>行动清单</b> —— 决策规则、心智模型、行动路线图。</sub></td>
-<td><img src="assets/06-critique.png" width="100%"><br><sub><b>批判与盲点</b> —— 作者盲点、时代局限,附正反书评来源。</sub></td>
+<td><img src="assets/05-action-checklist.png" width="100%" alt="行动清单"><br><sub><b>行动清单</b>：路线图、决策规则与心智模型。</sub></td>
+<td><img src="assets/06-critique.png" width="100%" alt="批判与评价"><br><sub><b>批判与评价</b>：证据盲点、时代局限与正反材料。</sub></td>
 </tr>
 </table>
 
-## 它到底帮你做什么 —— 一页里的五大板块
+## 这个 remake 改了什么
 
-一本书蒸完,是一页从"3 秒速览"层层展开到"深挖到底"的阅读动线:
+本仓库尽量保留原项目的工作流与视觉语言，重点补强工程可维护性：
 
-| 段 | 你看到什么 |
-|---|---|
-| **① 全书速览** | 真封面 + 一句"餐巾纸公式" + 可点思维导图 + 核心观点卡 + 全书最反直觉论点的可视化 —— 3 秒抓住全书骨架 |
-| **② 逐章精读** | 目录态默认收起、点章手风琴展开;每章 800-1500 字忠实转述 + 全书金句墙,不是标签式提炼 |
-| **③ 批判与评价** | 裁决条、内在张力、批判四分区、正反书评 —— 别急着全信 |
-| **④ 行动清单** | 行动路线图、心智模型、决策规则,配一组读完回看的自检问句(纯浏览、无打分) |
-| **⑤ 延伸阅读** | 同类书、阅读路径、作者书架、跨书回声、作者档案与观点对照 —— 全带可点来源 |
+| 范围 | Remake 增强 |
+| --- | --- |
+| 多 Agent 兼容 | Claude Code、Codex Desktop、Grok 共享一份 Skill、脚本和 references，不维护三套分叉提示词 |
+| 安装与诊断 | Windows/macOS/Linux 安装脚本、`doctor.py`、`agent_smoke.py` 和环境变量示例 |
+| 可复现冒烟 | 自带非商业书摘的合成迷你书，几分钟验证转换链路和页面静态契约 |
+| 页面质量 | 加强标题、来源锚点、字数、版权线、子视图、主题和章节跳转等机械门禁 |
+| 图谱可读性 | emoji 不再独自承担语义；节点显示“🧠 原理 / 💡 概念 / ⚖️ 规则”，画布提供完整图例 |
+| 失败降级 | 联网资料不足时隐藏整个可选块，避免把弱来源或空骨架伪装成成品 |
+| 归属透明 | README、manifest、LICENSE 和独立归属文件区分原作者与 remake 维护者 |
 
-再叠上三个交互层:**可点跳思维导图**(自绘 SVG,无第三方库) · **7 套主题一键切换** · **跨书知识互链**(蒸的书越多,网越密)。
+当前 remake 版本：`0.4.0`。
 
-蒸一整套书(如赫拉利四本)时,还会额外合成一个**作者作品集页**:思想演变时间线、概念在不同书里的漂移、贯穿多书的母题红线、"该从哪本读起"的路线 —— 就是顶部演示里那个页面。
+## 页面结构
 
-## 什么时候用
+每本书最终生成一个 `{slug}.html`，按读者路径组织为五个板块：
 
-对 Claude Code、Codex Desktop 或 Grok 说 *"蒸馏这本书"* *"拆这本书"* *"distill this book"* *"蒸馏这个视频系列"*,或直接丢一个电子书文件让它做蒸馏页 —— Agent 会接起同一份 skill,跑完整条管线。
+| 板块 | 内容 |
+| --- | --- |
+| ① 全书速览 | 真封面、核心问题、餐巾纸公式、因果草图、可点图谱、核心观点和书魂可视化 |
+| ② 逐章精读 | 章节目录、800–1500 字/章的来源对齐转述、短引文与金句墙 |
+| ③ 批判与评价 | 裁决条、论证链、内在张力、批判四区、正反书评和观点对照 |
+| ④ 行动清单 | 行动路线图、情境决策卡、心智模型和第二人称自检 |
+| ⑤ 延伸阅读 | 同类书、阅读路径、作者书架、跨域命名和跨书互链 |
 
-**不适合**:写文章、剪视频、只想要字幕或一段普通摘要。
-
-## 5 分钟 Fast Path(先证明能装)
-
-不先蒸大书。用仓库自带的**合成迷你书**(非商业书摘录)跑冒烟:
-
-```bash
-# 依赖: 至少 Python 3; convert 迷你 txt 不需要 calibre/playwright
-python skills/sansheng-distill/scripts/smoke_mini_book.py
+```mermaid
+flowchart LR
+    A[书籍或视频] --> B[诊断与转换]
+    B --> C[Pass 1：知识骨架]
+    C --> D[Pass 2：逐章来源对齐]
+    D --> E[可选联网增补]
+    E --> F[单文件交互 HTML]
+    F --> G[静态门禁 + Playwright 冒烟]
 ```
 
-成功应看到 `PASS mini-book smoke`,并确认:
-
-- `examples/mini-book/source.txt` 能转成 `book.txt` + `diagnose.json`(recommendation=`直接蒸馏`)
-- `examples/mini-book/showcase.html` 通过静态契约 lint(`verify_page.py --skip-interact`)
-
-用浏览器直接打开 `examples/mini-book/showcase.html` 可预览五板块签名结构(冻结演示页,非 LLM 现蒸)。
-
-完整蒸馏(Step1-Step7)仍需 Agent + 更全依赖,见下方安装。
-
-## 安装
-
-克隆本再托管仓库后,可一键安装运行依赖并适配多个 Agent:
-
-```powershell
-# Windows PowerShell
-.\install.ps1 -Agent all
-```
-
-```bash
-# macOS / Linux
-./install.sh --agent all
-```
-
-安装器不会静默运行模型任务或消耗模型额度;它只安装依赖、注册插件并运行环境诊断。只想看将执行什么可加 `-DryRun` / `--dry-run`。
-
-### 从本仓库安装(再托管)
+## 五分钟试跑
 
 ```bash
 git clone https://github.com/Kiasma1/sansheng-distill.git
 cd sansheng-distill
-```
-
-> 再次强调:仓库内容主体为 **叁笙 (sansheng)** 原作;本 GitHub 账号仅再托管 / 打磨,见 [ATTRIBUTION.md](./ATTRIBUTION.md)。
-
-### Claude Code / Codex(本地 marketplace)
-
-若使用仓库内 `.claude-plugin` / `.codex-plugin` 清单,按你本机 Agent 的「从本地路径加载 plugin」方式指向 clone 目录。上游作者若另有 marketplace 地址,以原作者渠道为准。
-
-### 仅安装通用 Skill
-
-仓库遵循 `skills/<name>/SKILL.md` 的开放 Agent Skills 布局。clone 后把 skill 目录链到用户级 Skills:
-
-```bash
-# Claude Code 示例
-ln -s "$PWD/skills/sansheng-distill" ~/.claude/skills/sansheng-distill
-# Grok 示例
-# copy or link to ~/.grok/skills/sansheng-distill
-```
-
-能力差异和降级规则见 [`agent-compat.md`](./skills/sansheng-distill/references/agent-compat.md)。
-
-## 快速上手(完整依赖)
-
-```bash
-pip install ebooklib beautifulsoup4 pymupdf pillow playwright
-playwright install chromium
-# .azw3 / .mobi 输入还需 calibre 的 `ebook-convert`
-cp .env.example .env        # 然后填 DISTILL_DATA_DIR(蒸视频再填视频那几个 key)
-python skills/sansheng-distill/scripts/doctor.py
-python skills/sansheng-distill/scripts/agent_smoke.py
 python skills/sansheng-distill/scripts/smoke_mini_book.py
 ```
 
-然后在支持的 Agent 里说「蒸馏这本书」并给出电子书路径。八步管线(Step0-Step7)写在 [`SKILL.md`](./skills/sansheng-distill/SKILL.md),每步细则在 [`references/`](./skills/sansheng-distill/references/) 下。标准触发样例见 [`test-prompts.json`](./test-prompts.json)。
+成功时应看到 `PASS mini-book smoke`。这个测试会处理仓库自带的合成文本，验证输入转换、目录布局和页面静态契约；它不会调用 LLM，也不会使用商业书籍内容。
+
+## 安装
+
+### Windows
+
+```powershell
+git clone https://github.com/Kiasma1/sansheng-distill.git
+cd sansheng-distill
+.\install.ps1 -Agent all
+```
+
+### macOS / Linux
+
+```bash
+git clone https://github.com/Kiasma1/sansheng-distill.git
+cd sansheng-distill
+./install.sh --agent all
+```
+
+安装脚本只安装依赖、注册本地插件并运行诊断，不会自动启动模型任务。使用 `-DryRun` 或 `--dry-run` 可以先查看动作。
+
+### 手动安装运行依赖
+
+```bash
+pip install -r requirements.txt
+playwright install chromium
+python skills/sansheng-distill/scripts/doctor.py
+python skills/sansheng-distill/scripts/agent_smoke.py
+```
+
+`.azw3` 和 `.mobi` 还需要 Calibre 的 `ebook-convert`。视频路径可选依赖 `yt-dlp`、字幕/ASR 工具；需要理解画面时还需要单独的视频理解能力。
+
+## 使用
+
+在支持 Agent Skills 的环境里提供书籍路径，然后说：
+
+```text
+使用 $sansheng-distill 蒸馏这本书，生成可直接打开的单文件交互网页。
+```
+
+也可以直接说“蒸馏这本书”“拆这本书”或“把这个视频系列整理成知识地图”。完整 Step 0–7 管线见 [SKILL.md](./skills/sansheng-distill/SKILL.md)，执行细则见 [references](./skills/sansheng-distill/references/)。
 
 ## 配置
 
-- `DISTILL_DATA_DIR` —— 书数据与产物存哪(见 [`.env.example`](./.env.example))。
-- 视频路径(可选):`GOOGLE_API_KEY`、`AI_DOUYIN_API_KEY`、`yt-dlp`。
-- 主题:页面自带 7 套配色,右下角切换器随时换。
+```bash
+cp .env.example .env
+```
 
-## 配套文章 · Article
+- `DISTILL_DATA_DIR`：书籍语料、蒸馏 JSON 和 HTML 产物目录。
+- `GOOGLE_API_KEY`：可选，仅视频理解路线使用。
+- `AI_DOUYIN_API_KEY`：可选，仅相应视频转写路线使用。
 
-一篇讲透"这个 skill 怎么来的、融合了哪些拆书流派、我们又加了什么原创"的公众号文章即将发布,发布后补上链接。
+不要提交原始书籍、`book.txt`、私有评论数据或密钥。默认忽略建议见 [.gitignore](./.gitignore)。
 
-## 关于作者 · About the author
+## 仓库结构
 
-<p align="center">
-  <a href="https://sanshengai.top"><strong>🌐 网站 sanshengai.top</strong></a> ·
-  <a href="https://namecard.xiaoyuzhoufm.com/nnl8x"><strong>🎧 小宇宙</strong></a> ·
-  <a href="https://weibo.com/u/7546221967"><strong>微博</strong></a> ·
-  <a href="https://www.xiaohongshu.com/user/profile/5c716b6d000000001000f5c4"><strong>小红书</strong></a> ·
-  <a href="mailto:sandypoli@gmail.com"><strong>✉️ 邮箱</strong></a>
-</p>
+```text
+sansheng-distill/
+├── .claude-plugin/              # Claude Code plugin / marketplace 清单
+├── .codex-plugin/               # Codex plugin 清单
+├── examples/mini-book/          # 可再分发的合成冒烟样本
+├── skills/sansheng-distill/
+│   ├── SKILL.md                 # 工作流入口
+│   ├── references/              # 数据、设计、增补与 HTML 契约
+│   ├── scripts/                 # 转换、索引、诊断与验证脚本
+│   └── templates/               # 单文件页面骨架
+├── install.ps1 / install.sh
+├── ATTRIBUTION.md
+└── LICENSE
+```
 
-我是**叁笙**,用 AI 做内容、也用 AI 造工具。这个 skill 是我做个人站「[叁笙早安 AI](https://sanshengai.top)」的内容时,在真实工作流里一点点磨出来、再清洗脱敏开源的。觉得有用,欢迎来[网站](https://sanshengai.top)逛逛,或**扫码关注公众号「叁笙早安AI」**(公众号没有跳转链接,扫码最快):
+## 验证与开发
 
-<p align="center">
-  <img src="assets/qrcode-gongzhonghao.png" alt="微信公众号 叁笙早安AI" width="200">
-  <br><sub>微信扫码关注 · 叁笙早安AI</sub>
-</p>
+```bash
+python skills/sansheng-distill/scripts/doctor.py
+python skills/sansheng-distill/scripts/agent_smoke.py
+python skills/sansheng-distill/scripts/smoke_mini_book.py
+pytest -q
+```
 
-## 致谢与依赖 · Credits & Dependencies
+验证真实蒸馏页：
 
-### 致谢(借鉴来源)
+```bash
+python skills/sansheng-distill/scripts/verify_page.py \
+  "distill-data/<slug>/<slug>.html" \
+  --distill "distill-data/<slug>/distill.json" \
+  --screenshot "distill-data/<slug>/_verify.png"
+```
 
-这套蒸馏方法不是凭空来的,研习、吸收了社区里不少优秀的"拆书 / 读书 / 前端"作品再融合,特此致谢:
+退出码为 `0` 才算页面完成。详细贡献约定见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
 
-- **[crayon-ai/book-to-webpage](https://github.com/crayon-ai/book-to-webpage)**(MIT)—— 页面设计(布局、配色、主题切换器)的主要参照,借鉴最多。
-- **李继刚** 的书籍蒸馏 skill —— "餐巾纸背面 / 餐巾纸公式"这一思路来自他(仅此一处,非整套方法)。
-- Anthropic 的 **frontend-design** 与宝玉的 **baoyu-design** —— 前端审美与设计取向上的影响。
+## 已知边界
 
-> 思维导图(自绘 SVG)、章节展开、主题切换等交互均为自研实现,本仓**不捆绑任何第三方库代码**;上述均为思路借鉴。
+- 输出质量依赖可提取、完整且合法获得的书源；乱码或扫描件必须先 OCR。
+- 联网增补是可选层，拿不到可靠来源时应降级隐藏，而不是补写猜测。
+- 章节收束服务于浏览，不保证与所有印刷版章节一一对应。
+- 页面不会替代原书，也不应被用于重建或传播受版权保护的全文。
 
-### 运行依赖(请自行安装,未捆绑)
+## 原作者、Remake 与许可
 
-| 依赖 | 用途 | 何时需要 |
-|---|---|---|
-| `ebooklib` · `beautifulsoup4` · `pymupdf` · `pillow` · `playwright`(+ `playwright install chromium`)| 解书 + 出厂验证 | 必需 |
-| `calibre`(`ebook-convert`)| 转 `.azw3` / `.mobi` | 仅这两种格式输入时 |
-| `yt-dlp` | 抓字幕 / 评论 | 仅视频系列路径 |
-| 一个字幕 / ASR 工具 | 转写无字幕视频 | 仅蒸"非 YouTube 且无字幕"的视频系列时 |
-| 姊妹 skill [`sansheng-gemini-video`](https://github.com/sandypoli-boop/sansheng-gemini-video) | 看懂视频画面 / 音频 | 仅蒸需要视觉理解的视频系列(蒸书不需要) |
+| 角色 | 说明 |
+| --- | --- |
+| 原项目与原作者 | **sansheng-distill**，作者 **叁笙（sansheng）** |
+| 原作者公开渠道 | [sanshengai.top](https://sanshengai.top) · [小宇宙](https://namecard.xiaoyuzhoufm.com/nnl8x) · [微博](https://weibo.com/u/7546221967) · [小红书](https://www.xiaohongshu.com/user/profile/5c716b6d000000001000f5c4) |
+| Remake 维护 | **Kiasma1**，负责本仓库的兼容、测试、文档与交互可读性改造 |
+| 版权与许可 | [MIT](./LICENSE)，`Copyright (c) 2026 叁笙 (sansheng)` |
 
-**许可说明**:本仓以 MIT 分发,不捆绑第三方代码。上述运行依赖由你自行安装,各自保留其许可。
+原项目的核心方法、品牌与基础实现仍归原作者。本仓库不声称是官方继任版本，也不声称当前维护者是原创作者。如果你掌握原作者新的 canonical 仓库地址，欢迎提交 Issue 或 PR 补充。
+
+更完整的权利边界见 [ATTRIBUTION.md](./ATTRIBUTION.md)。
+
+## 致谢
+
+原项目还明确致谢了以下方法与设计来源，本 remake 继续保留这些 credits：
+
+- [crayon-ai/book-to-webpage](https://github.com/crayon-ai/book-to-webpage)（MIT）：页面布局、配色和主题切换的主要参考。
+- 李继刚的书籍蒸馏方法：“餐巾纸背面 / 餐巾纸公式”思路来源。
+- Anthropic `frontend-design` 与宝玉 `baoyu-design`：前端设计取向上的影响。
 
 ## License
 
-[MIT](LICENSE) © 2026 叁笙 (sansheng)
+[MIT](./LICENSE) © 2026 叁笙（sansheng）。Remake 修改在同一许可下分发。

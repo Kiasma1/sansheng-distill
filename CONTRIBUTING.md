@@ -6,7 +6,7 @@ Claude Code, Codex Desktop, and Grok under `skills/sansheng-distill/`.
 ## Setup
 
 ```bash
-git clone https://github.com/sandypoli-boop/sansheng-distill.git
+git clone https://github.com/Kiasma1/sansheng-distill.git
 cd sansheng-distill
 git config core.hooksPath .githooks   # enable the redact-guard pre-commit hook
 ```

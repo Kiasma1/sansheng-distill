@@ -1,14 +1,14 @@
 {
   "name": "sansheng-distill",
-  "version": "0.3.0",
-  "description": "Turn a book or video series into a sourced, single-file interactive HTML distillation page.",
+  "version": "0.4.0",
+  "description": "Community remake of 叁笙's sourced book/video-to-interactive-HTML distillation skill.",
   "author": {
     "name": "叁笙 (sansheng)",
     "email": "sandypoli@gmail.com",
     "url": "https://sanshengai.top"
   },
-  "homepage": "https://github.com/sandypoli-boop/sansheng-distill",
-  "repository": "https://github.com/sandypoli-boop/sansheng-distill",
+  "homepage": "https://github.com/Kiasma1/sansheng-distill",
+  "repository": "https://github.com/Kiasma1/sansheng-distill",
   "license": "MIT",
   "keywords": [
     "agent-skills",

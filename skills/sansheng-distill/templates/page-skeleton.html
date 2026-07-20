@@ -230,6 +230,11 @@ main{width:min(1180px,calc(100% - 32px));margin:0 auto;padding:0 0 60px;isolatio
 .bd-mindmap-wrap .mm-toolbar button:hover{background:rgba(255,255,255,.12);border-color:rgba(160,190,180,.42)}
 .bd-mindmap-wrap .mm-toolbar button.mm-fs{background:var(--mm-accent);color:var(--mm-accent-tx);border-color:var(--mm-root-bd)}
 .bd-mindmap-wrap .mm-toolbar button.mm-fs:hover{background:var(--mm-root-fill)}
+/* 类别图例:emoji 只作辅助编码，文字名称始终可见 */
+.bd-mindmap-wrap #bd-mindmap .mm-legend{position:absolute;top:16px;left:16px;z-index:6;display:flex;flex-wrap:wrap;
+  gap:6px 12px;max-width:calc(100% - 330px);padding:7px 11px;border:1px solid var(--mm-border);border-radius:7px;
+  background:rgba(9,26,22,.78);color:var(--mm-ink2);font:600 12px/1.35 var(--font-display);pointer-events:none}
+.bd-mindmap-wrap #bd-mindmap .mm-legend span{white-space:nowrap}
 /* 交互提示 / 跳章 toast / 缩放徽标(全浮在深色画布内) */
 .bd-mindmap-wrap .mm-hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:7;
   background:rgba(9,26,22,.9);color:var(--mm-ink);font:12.5px/1.4 var(--font-display);padding:9px 15px;
@@ -252,6 +257,7 @@ main{width:min(1180px,calc(100% - 32px));margin:0 auto;padding:0 0 60px;isolatio
 @media(max-width:880px){
   .bd-mindmap-wrap .mm-toolbar{top:12px;right:12px;gap:6px}
   .bd-mindmap-wrap .mm-toolbar button{padding:8px 10px}
+  .bd-mindmap-wrap #bd-mindmap .mm-legend{top:58px;left:12px;max-width:calc(100% - 24px)}
 }
 
 /* ===== (1) 核心观点卡 .bd-coreideas(展开态必渲三件:explain/evidence/evlevel,T8) ===== */
@@ -894,6 +900,7 @@ body[data-theme="dark"] .eyebrow,body[data-theme="brand-dark"] .eyebrow{color:va
       }</script>
       <div id="bd-mindmap">
         <div class="mm-stage" aria-hidden="false"></div>
+        <div class="mm-legend" role="note" aria-label="图谱节点类别说明"><span>🧠 原理/模型</span><span>💡 核心概念</span><span>⚖️ 行动规则</span></div>
         <div class="mm-toolbar">
           <button type="button" data-mm="out" title="缩小" aria-label="缩小脑图">－</button>
           <button type="button" data-mm="in" title="放大" aria-label="放大脑图">＋</button>
@@ -1793,7 +1800,7 @@ body[data-theme="dark"] .eyebrow,body[data-theme="brand-dark"] .eyebrow{color:va
     host.appendChild(svg);
   }
   /* 全书脑图:自绘 SVG 深色版(v4.1,替换 mind-elixir)。读内嵌 #bd-mindmap-data 的 nodeData 通用出图 --
-     tidy-tree 确定性布局 -> SVG 挂线节点(root 卡片 / 一级金奶油 / 二级双层[关键词+判断句+章码chip] / 三四级 emoji 前缀纯文字)
+     tidy-tree 确定性布局 -> SVG 挂线节点(root 卡片 / 一级金奶油 / 二级双层[关键词+判断句+章码chip] / 三级 emoji+类别文字 / 四级纯文字)
      + 父子直角肘形梳齿引线(不画任何关联箭头/收纳虚线) + viewBox 缩放 viewer(连续指数 wheel/光标锚点/拖动不选中/pinch/双击复位/全屏/章码跳章)。
      配色统一读 --mm-* dark token(与 CSS 同一套,零 hex 单一来源);nodeData 之外零硬编码,换书换数据即出图。 */
   function initMindmap(){
@@ -1830,10 +1837,24 @@ body[data-theme="dark"] .eyebrow,body[data-theme="brand-dark"] .eyebrow{color:va
       for (const ch of String(text)) { const t = cur + ch; if (mctx.measureText(t).width > maxW && cur !== '') { lines.push(cur); cur = ch; } else cur = t; }
       if (cur !== '') lines.push(cur); return lines.length ? lines : [''];
     }
+    // 三级类别可读化:数据仍以 emoji 识别类型，渲染时补上短类别词；emoji 不再单独承担语义。
+    function readableMindmapTopic(topic, depth){
+      const value = String(topic || '').trim();
+      if (depth !== 3) return value;
+      const specs = [
+        { icon:'🧠', label:'原理', strip:/^(?:原理(?:\/模型)?|机制|心智模型)\s*[｜|·:：-]?\s*/ },
+        { icon:'💡', label:'概念', strip:/^(?:核心概念|概念)\s*[｜|·:：-]?\s*/ },
+        { icon:'⚖️', label:'规则', strip:/^(?:行动规则|决策规则|规则|用法)\s*[｜|·:：-]?\s*/ }
+      ];
+      const spec = specs.find(item => value.startsWith(item.icon));
+      if (!spec) return value;
+      const detail = value.slice(spec.icon.length).trim().replace(spec.strip, '');
+      return spec.icon + ' ' + spec.label + (detail ? '｜' + detail : '');
+    }
 
     // 建树 + 逐节点定尺(root=卡片,其余=纯文字挂线)
     function buildNode(rw, depth){
-      const n = { id: rw.id, topic: rw.topic || '', depth, tags: rw.tags || null, hyperLink: rw.hyperLink || null, children: [], root: !!rw.root };
+      const n = { id: rw.id, topic: readableMindmapTopic(rw.topic || '', depth), depth, tags: rw.tags || null, hyperLink: rw.hyperLink || null, children: [], root: !!rw.root };
       (rw.children || []).forEach(c => n.children.push(buildNode(c, depth + 1)));
       sizeNode(n); return n;
     }
@@ -1850,7 +1871,7 @@ body[data-theme="dark"] .eyebrow,body[data-theme="brand-dark"] .eyebrow{color:va
         const blockH = kwLH + jLines.length * jLH + gapJC + chipH;
         Object.assign(n, { w: LEAD + blockW + 2, h: blockH, kwFont, jFont, chFont, kwLH, jLH, chipH, gapJC, jLines, chap, chW, kind: 'dual' }); return;
       }
-      // 三/四级:类型靠 emoji 前缀区分,浅色文字纯挂线
+      // 三/四级:三级显示 emoji + 类别文字，四级保持案例/外部来源前缀；浅色文字纯挂线
       let font, color, maxW, lh;
       if (d === 3) { font = '400 13px ' + SANS; color = C.ink2; maxW = 214; lh = 19; }
       else { font = '400 12px ' + SANS; color = C.ink3; maxW = 198; lh = 17.5; }
